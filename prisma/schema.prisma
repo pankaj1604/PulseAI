@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  passwordHash  String
+  role          String         @default("MEMBER")
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  feedbackItems FeedbackItem[]
+}
+
+model FeedbackItem {
+  id           String   @id @default(cuid())
+  title        String
+  description  String
+  customerName String
+  category     String
+  status       String   @default("OPEN")       // OPEN | IN_PROGRESS | RESOLVED
+  priority     String   @default("MEDIUM")     // LOW | MEDIUM | HIGH | URGENT
+  sentiment    String   @default("NEUTRAL")    // POSITIVE | NEUTRAL | NEGATIVE
+  aiSummary    String?
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId, status])
+  @@index([createdAt])
+}
